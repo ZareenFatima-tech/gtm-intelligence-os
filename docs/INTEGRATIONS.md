@@ -1,3 +1,3 @@
 # Integrations
 
-Supabase, OpenAI (or compatible), Resend email, Twilio SMS, Google Calendar OAuth, HubSpot CRM, LinkedIn via approved provider only (no scraping/unauthorized automation). Health page shows Connected / Configuration Required / Test Mode from env presence; no provider is claimed connected without a live test.
+Supabase (leads API reads/writes via @supabase/supabase-js when NEXT_PUBLIC_SUPABASE_URL + anon/service key set; labelled demo store otherwise), OpenRouter LLM (OPENROUTER_API_KEY + OPENROUTER_MODEL, free-tier `:free` models supported; outreach/reply generation with Zod-validated JSON and deterministic fallback), OpenAI (optional), Resend email, Twilio SMS, Google Calendar OAuth, HubSpot CRM, LinkedIn via approved provider only (no scraping/unauthorized automation). Health page shows Connected / Configuration Required / Test Mode from env presence; no provider is claimed connected without a live test.

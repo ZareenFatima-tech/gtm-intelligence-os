@@ -47,7 +47,7 @@ export function integrationHealth(): Integration[] {
   });
   return [
     row('Supabase Database + Auth','NEXT_PUBLIC_SUPABASE_URL'),
-    row('OpenAI','OPENAI_API_KEY'), row('Email (Resend)','RESEND_API_KEY'),
+    row('OpenRouter LLM','OPENROUTER_API_KEY'), row('OpenAI (optional)','OPENAI_API_KEY'), row('Email (Resend)','RESEND_API_KEY'),
     row('SMS (Twilio)','TWILIO_AUTH_TOKEN'), row('Google Calendar','GOOGLE_CLIENT_ID'),
     row('HubSpot CRM','HUBSPOT_ACCESS_TOKEN'), row('LinkedIn (approved provider)','LINKEDIN_PROVIDER_API_KEY'),
   ];
