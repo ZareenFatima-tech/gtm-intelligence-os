@@ -1,0 +1,2 @@
+-- Synthetic demo seed only. Do not seed production with fake customers.
+-- insert into organizations (data) values ('{"name":"Demo Org (synthetic)"}');
