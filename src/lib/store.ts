@@ -25,15 +25,16 @@ export const db = {
 
 export const defaultIcp = { industries:['SaaS'], sizes:['51-200'], titles:['Founder','VP Sales','Head of Growth'], technologies:['HubSpot'], fundingStages:['Series A','Seed'] };
 
-export function metrics() {
-  const leads = db.leads;
+export function metrics(leads: Lead[] = db.leads, live = false) {
   const qualified = leads.filter(l => (l.score ?? 0) >= 70).length;
-  const meetings = db.meetings.length;
-  const sent = db.messages.filter(m => m.status === 'sent' || m.status === 'simulated').length;
-  const replies = db.activities.filter(a => a.type === 'reply').length;
+  // Meetings/messages/activities are only tracked in the demo store today;
+  // in live (Supabase) mode report 0 rather than leaking demo numbers.
+  const meetings = live ? leads.filter(l => l.stage === 'Meeting Booked').length : db.meetings.length;
+  const sent = live ? 0 : db.messages.filter(m => m.status === 'sent' || m.status === 'simulated').length;
+  const replies = live ? 0 : db.activities.filter(a => a.type === 'reply').length;
   return {
     totalLeads: leads.length, newLeads: leads.filter(l => l.stage === 'New Lead').length,
-    qualifiedLeads: qualified, activeCampaigns: db.messages.filter(m => m.status === 'pending_approval').length,
+    qualifiedLeads: qualified, activeCampaigns: live ? 0 : db.messages.filter(m => m.status === 'pending_approval').length,
     meetingsBooked: meetings, replyRate: sent ? Math.round((replies/sent)*100) : 0,
     pipelineValue: leads.filter(l => ['Opportunity','Meeting Booked'].includes(l.stage)).length * 10000,
     conversionRate: leads.length ? Math.round((meetings/leads.length)*100) : 0,

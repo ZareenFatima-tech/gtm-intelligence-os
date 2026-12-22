@@ -7,7 +7,7 @@ export async function GET() {
   if (supabaseConfigured()) {
     try {
       const live = await listLeadsAndCompanies();
-      if (live) return NextResponse.json({ ...live, metrics: metrics(), mode: 'supabase' });
+      if (live) return NextResponse.json({ ...live, metrics: metrics(live.leads, true), mode: 'supabase' });
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : 'supabase read failed' }, { status: 502 });
     }

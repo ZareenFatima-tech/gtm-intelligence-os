@@ -1,12 +1,25 @@
 import { db, metrics, integrationHealth } from '@/lib/store';
+import { listLeadsAndCompanies, supabaseConfigured } from '@/lib/supabase';
+import type { Lead } from '@/lib/types';
 import { agents } from '@/agents';
 import DemoPanel from '@/components/DemoPanel';
+
+export const dynamic = 'force-dynamic';
 
 const nav = ['Overview','Lead Sources','Prospect Discovery','Lead Database','Companies','Enrichment','Outreach Campaigns','Follow-up Automation','Meetings & Intelligence','Buying Signals','AI Inbox','CRM Pipeline','Analytics','Integrations','Team Management','Settings'];
 const stages = ['New Lead','Enriched','Qualified','Outreach','Engaged','Meeting Booked','Opportunity','Won','Lost'];
 
-export default function Home() {
-  const m = metrics(); const health = integrationHealth();
+export default async function Home() {
+  let leads: Lead[] = db.leads;
+  let live = false;
+  let liveError = false;
+  if (supabaseConfigured()) {
+    try {
+      const data = await listLeadsAndCompanies();
+      if (data) { leads = data.leads; live = true; }
+    } catch { liveError = true; }
+  }
+  const m = metrics(leads, live); const health = integrationHealth();
   const cards: [string, string|number][] = [['Total Leads',m.totalLeads],['New Leads',m.newLeads],['Qualified Leads',m.qualifiedLeads],['Pending Approvals',m.activeCampaigns],['Meetings Booked',m.meetingsBooked],['Reply Rate',`${m.replyRate}%`],['Pipeline Value',`$${m.pipelineValue.toLocaleString()}`],['Conversion Rate',`${m.conversionRate}%`]];
   const modules: [string,string][] = [
     ['01 Lead Source Integration','Website forms, CSV, manual, webhooks (POST /api/webhooks/leads), CRM adapters. Dedupe + attribution built in.'],
@@ -28,7 +41,11 @@ export default function Home() {
       <main className="flex-1 p-6 space-y-6 max-w-7xl">
         <header>
           <h2 className="text-2xl font-bold">Overview</h2>
-          <p className="text-sm text-slate-500">Demo workspace — synthetic data clearly labelled until Supabase/OpenAI credentials are configured. Metrics below are computed from actual records in the store.</p>
+          <p className="text-sm text-slate-500">{live
+            ? 'Live workspace — leads and metrics below come from your Supabase database. The demo scenario panel remains a labelled simulation and sends nothing real.'
+            : liveError
+              ? 'Supabase is configured but could not be read just now, so the clearly labelled synthetic demo workspace is shown instead.'
+              : 'Demo workspace — synthetic data clearly labelled until Supabase credentials are configured. Metrics below are computed from actual records in the store.'}</p>
         </header>
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {cards.map(([k,v]) => <div key={k} className="bg-white rounded-2xl p-4 shadow-sm"><div className="text-xs text-slate-500">{k}</div><div className="text-2xl font-bold mt-1">{v}</div></div>)}
@@ -42,7 +59,7 @@ export default function Home() {
           <div className="flex gap-3 min-w-[900px]">{stages.map(s => (
             <div key={s} className="flex-1 bg-slate-50 rounded-xl p-3">
               <div className="text-xs font-semibold text-slate-500">{s}</div>
-              {db.leads.filter(l => l.stage === s).map(l => <div key={l.id} className="bg-white rounded-lg p-2 mt-2 text-sm shadow-sm">{l.name}<div className="text-xs text-slate-500">{l.title} · score {l.score ?? '—'}{l.synthetic ? ' · synthetic' : ''}</div></div>)}
+              {leads.filter(l => l.stage === s).map(l => <div key={l.id} className="bg-white rounded-lg p-2 mt-2 text-sm shadow-sm">{l.name}<div className="text-xs text-slate-500">{l.title} · score {l.score ?? '—'}{l.synthetic ? ' · synthetic' : ''}</div></div>)}
             </div>))}</div>
         </section>
         <section className="grid md:grid-cols-2 gap-4">
@@ -57,7 +74,7 @@ export default function Home() {
         </section>
         <section className="bg-white rounded-2xl p-4 shadow-sm">
           <h3 className="font-semibold mb-2">Lead Database</h3>
-          {db.leads.map(l => <div key={l.id} className="flex justify-between text-sm py-1 border-b last:border-0"><span>{l.name} — {l.email}</span><span className="text-slate-500">{l.source} · {l.stage}</span></div>)}
+          {leads.length === 0 ? <p className="text-sm text-slate-500">No leads yet — add one via the lead form or POST /api/webhooks/leads and it will appear here from Supabase.</p> : leads.map(l => <div key={l.id} className="flex justify-between text-sm py-1 border-b last:border-0"><span>{l.name} — {l.email}</span><span className="text-slate-500">{l.source} · {l.stage}</span></div>)}
         </section>
       </main>
     </div>
